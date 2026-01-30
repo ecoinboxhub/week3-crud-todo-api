@@ -1,3 +1,5 @@
+require("dotenv").config();
+
 const express = require('express');
 const app = express();
 app.use(express.json()); // Parse JSON bodies
@@ -5,6 +7,10 @@ app.use(express.json()); // Parse JSON bodies
 let todos = [
   { id: 1, task: 'Learn Node.js', completed: false },
   { id: 2, task: 'Build CRUD API', completed: false },
+  { id: 3, task: 'Second DB Task', completed: true },
+  { id: 4, task: 'Third DB Task', completed: false },
+  { id: 5, task: 'Fourth DB Task', completed: true },
+  { id: 6, task: 'Fifth DB Task', completed: false }
 ];
 
 // GET All – Read
@@ -42,9 +48,39 @@ app.get('/todos/completed', (req, res) => {
   res.json(completed); // Custom Read!
 });
 
+
+// TASKS;
+
+//GET /todos/:id — single read 
+app.get('/todos/:id', (req, res) => { 
+  const id = parseInt(req.params.id); 
+  const todo = todos.find((t) => t.id === id); 
+  if (!todo) return res.status(404).json({ message: 'Todo not found' }); 
+  res.status(200).json(todo); });
+
+
+
+
+// POST /todos — validation: requires "task" field 
+app.post('/todos', (req, res) => { 
+  if (!req.body.task) { 
+    return res.status(400).json({ error: "Task field is required" }); 
+  } 
+  const newTodo = { id: todos.length + 1, task: req.body.task, completed: false }; 
+  todos.push(newTodo); 
+  res.status(201).json(newTodo); 
+});
+
+// GET /todos/active — filter where completed = false 
+app.get('/todos/active', (req, res) => { 
+  const active = todos.filter((t) => !t.completed); 
+  res.status(200).json(active); 
+});
+
+
 app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Server error!' });
 });
 
-const PORT = 3002;
-app.listen(PORT, () => console.log(`Server on port ${PORT}`));
+const PORT = process.env.PORT || 4000;
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
